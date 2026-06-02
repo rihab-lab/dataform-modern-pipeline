@@ -49,6 +49,7 @@ config {
 
   assertions: {
     nonNull: [
+      "house_key",
       "campaign_code"
     ]
   }
