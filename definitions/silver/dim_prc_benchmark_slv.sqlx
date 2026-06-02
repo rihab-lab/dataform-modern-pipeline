@@ -1,0 +1,98 @@
+/*config {
+    type: "incremental",
+    schema: "silver_layer",
+    name: "dim_prc_benchmark_slv",
+    uniqueKey: ["pricing_benchmark_prc_int_key"]
+}
+
+SELECT
+  FARM_FINGERPRINT( CONCAT( COALESCE(apuk_code, 'N/A'), '_', COALESCE(anabench2, 'N/A') ) ) AS pricing_benchmark_prc_int_key,
+  REPLACE( CONCAT( COALESCE(apuk_code, 'N/A'), '_', COALESCE(anabench2, 'N/A') ), ' ', '_' ) AS pricing_benchmark_prc_key,
+  apuk_code,
+  anabench2,
+  sku_group,
+  SYS_SOURCE_DATE AS sys_source_date,
+  CURRENT_TIMESTAMP() AS sys_date_create,
+  file_name,
+  date_ingestion
+FROM
+  ${ref("brz_prc_benchmark")}
+QUALIFY
+  ROW_NUMBER() OVER (PARTITION BY FARM_FINGERPRINT(CONCAT(COALESCE(apuk_code, 'N/A'), '_', COALESCE(anabench2, 'N/A') ) )
+  ORDER BY
+    SYS_SOURCE_DATE DESC,
+    date_ingestion DESC ) = 1
+*/
+
+config {
+  type: "incremental",
+  schema: "silver_layer",
+  name: "dim_prc_benchmark_slv",
+
+  uniqueKey: ["pricing_benchmark_prc_int_key"],
+
+  columns: {
+    pricing_benchmark_prc_int_key: "Clé technique Benchmark",
+    pricing_benchmark_prc_key: "Clé métier Benchmark",
+    apuk_code: "Code produit",
+    anabench2: "Libellé benchmark",
+    sku_group: "Groupe SKU",
+    sys_source_date: "Date source",
+    sys_date_create: "Date de création dans Silver"
+  },
+
+  assertions: {
+    nonNull: [
+      "apuk_code",
+      "anabench2"
+    ]
+  }
+}
+
+SELECT
+
+  FARM_FINGERPRINT(
+    CONCAT(
+      COALESCE(apuk_code, 'N/A'),
+      '_',
+      COALESCE(anabench2, 'N/A')
+    )
+  ) AS pricing_benchmark_prc_int_key,
+
+  REPLACE(
+    CONCAT(
+      COALESCE(apuk_code, 'N/A'),
+      '_',
+      COALESCE(anabench2, 'N/A')
+    ),
+    ' ',
+    '_'
+  ) AS pricing_benchmark_prc_key,
+
+  apuk_code,
+  anabench2,
+  sku_group,
+
+  SYS_SOURCE_DATE AS sys_source_date,
+  CURRENT_TIMESTAMP() AS sys_date_create,
+  file_name,
+  date_ingestion
+
+FROM ${ref("brz_prc_benchmark")}
+
+WHERE apuk_code IS NOT NULL
+  AND anabench2 IS NOT NULL
+
+QUALIFY
+ROW_NUMBER() OVER (
+  PARTITION BY FARM_FINGERPRINT(
+    CONCAT(
+      COALESCE(apuk_code, 'N/A'),
+      '_',
+      COALESCE(anabench2, 'N/A')
+    )
+  )
+  ORDER BY
+    SYS_SOURCE_DATE DESC,
+    date_ingestion DESC
+) = 1

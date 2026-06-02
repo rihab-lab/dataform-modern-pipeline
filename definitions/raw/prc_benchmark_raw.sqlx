@@ -1,0 +1,6 @@
+config {
+  type: "declaration",
+  database: "practice-modern-data-platform",
+  schema: "raw_layer",
+  name: "prc_benchmark_raw"
+}

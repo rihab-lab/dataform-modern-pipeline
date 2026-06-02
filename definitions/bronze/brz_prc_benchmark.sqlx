@@ -1,0 +1,43 @@
+/*config {
+  type: "table",
+  schema: "bronze_layer",
+  name: "brz_prc_benchmark"
+}
+
+SELECT
+  TRIM(APUKCode) AS apuk_code,
+  TRIM(Anabench2Code) AS anabench2_code,
+  TRIM(Anabench2) AS anabench2,
+  TRIM(SKUGroup) AS sku_group,
+  SYS_SOURCE_DATE,
+  file_name,
+  date_ingestion
+FROM ${ref("prc_benchmark_raw")}*/
+
+
+config {
+  type: "table",
+  schema: "bronze_layer",
+  name: "brz_prc_benchmark",
+
+  columns: {
+    apuk_code: "Code produit APUK",
+    anabench2_code: "Code benchmark",
+    anabench2: "Libellé benchmark",
+    sku_group: "Groupe SKU",
+    SYS_SOURCE_DATE: "Date source du fichier",
+    file_name: "Nom du fichier source",
+    date_ingestion: "Date d'ingestion dans BigQuery"
+  }
+}
+
+SELECT
+  TRIM(APUKCode) AS apuk_code,
+  TRIM(Anabench2Code) AS anabench2_code,
+  TRIM(Anabench2) AS anabench2,
+  TRIM(SKUGroup) AS sku_group,
+  SYS_SOURCE_DATE,
+  file_name,
+  date_ingestion
+
+FROM ${ref("prc_benchmark_raw")}

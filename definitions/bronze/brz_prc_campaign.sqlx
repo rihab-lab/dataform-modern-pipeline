@@ -1,0 +1,51 @@
+/*config {
+  type: "table",
+  schema: "bronze_layer",
+  name: "brz_prc_campaign"
+}
+
+SELECT
+  TRIM(HouseKey) AS house_key,
+  TRIM(CampaignCode) AS campaign_code,
+  UPPER(TRIM(CampaignName)) AS campaign_name,
+  TRIM(CampaignDescription) AS campaign_description,
+  TRIM(HistoricalSellInFirstMonth) AS historical_sell_in_first_month,
+  TRIM(HistoricalSellInLastMonth) AS historical_sell_in_last_month,
+  TRIM(CampaignDate) AS campaign_date,
+  SYS_SOURCE_DATE,
+  file_name,
+  date_ingestion
+FROM ${ref("prc_campaign_raw")}*/
+
+config {
+  type: "table",
+  schema: "bronze_layer",
+  name: "brz_prc_campaign",
+
+  columns: {
+    house_key: "Identifiant House",
+    campaign_code: "Code unique de campagne",
+    campaign_name: "Nom de la campagne",
+    campaign_description: "Description de la campagne",
+    historical_sell_in_first_month: "Ventes historiques du premier mois",
+    historical_sell_in_last_month: "Ventes historiques du dernier mois",
+    campaign_date: "Date de la campagne",
+    SYS_SOURCE_DATE: "Date source du fichier",
+    file_name: "Nom du fichier source",
+    date_ingestion: "Date d'ingestion dans BigQuery"
+  }
+}
+
+SELECT
+  TRIM(HouseKey) AS house_key,
+  TRIM(CampaignCode) AS campaign_code,
+  UPPER(TRIM(CampaignName)) AS campaign_name,
+  TRIM(CampaignDescription) AS campaign_description,
+  TRIM(HistoricalSellInFirstMonth) AS historical_sell_in_first_month,
+  TRIM(HistoricalSellInLastMonth) AS historical_sell_in_last_month,
+  TRIM(CampaignDate) AS campaign_date,
+  SYS_SOURCE_DATE,
+  file_name,
+  date_ingestion
+
+FROM ${ref("prc_campaign_raw")}

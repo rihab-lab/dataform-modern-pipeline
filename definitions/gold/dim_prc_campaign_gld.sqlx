@@ -1,0 +1,65 @@
+/*config {
+  type: "incremental",
+  schema: "gold_layer",
+  name: "dim_prc_campaign_gld",
+  uniqueKey: ["prc_pcs_campaign_int_key"]
+}
+
+SELECT
+  pricing_campaign_prc_int_key AS prc_pcs_campaign_int_key,
+  house_key,
+  campaign_code,
+  CURRENT_TIMESTAMP() AS sys_date_create,
+  CURRENT_TIMESTAMP() AS sys_date_update
+
+FROM ${ref("dim_prc_campaign_slv")}
+
+WHERE pricing_campaign_prc_int_key IS NOT NULL
+  AND house_key IS NOT NULL
+  AND campaign_code IS NOT NULL
+
+QUALIFY ROW_NUMBER() OVER (
+  PARTITION BY pricing_campaign_prc_int_key
+  ORDER BY sys_date_create DESC
+) = 1*/
+config {
+  type: "incremental",
+  schema: "gold_layer",
+  name: "dim_prc_campaign_gld",
+
+  uniqueKey: ["prc_pcs_campaign_int_key"],
+
+  columns: {
+    prc_pcs_campaign_int_key: "Clé finale Campaign pour la couche Gold",
+    house_key: "Identifiant House",
+    campaign_code: "Code unique de campagne",
+    sys_date_create: "Date de création de la ligne dans Gold",
+    sys_date_update: "Date de dernière mise à jour de la ligne dans Gold"
+  },
+
+  assertions: {
+    nonNull: [
+      "prc_pcs_campaign_int_key",
+      "house_key",
+      "campaign_code"
+    ]
+  }
+}
+
+SELECT
+  pricing_campaign_prc_int_key AS prc_pcs_campaign_int_key,
+  house_key,
+  campaign_code,
+  CURRENT_TIMESTAMP() AS sys_date_create,
+  CURRENT_TIMESTAMP() AS sys_date_update
+
+FROM ${ref("dim_prc_campaign_slv")}
+
+WHERE pricing_campaign_prc_int_key IS NOT NULL
+  AND house_key IS NOT NULL
+  AND campaign_code IS NOT NULL
+
+QUALIFY ROW_NUMBER() OVER (
+  PARTITION BY pricing_campaign_prc_int_key
+  ORDER BY sys_date_create DESC
+) = 1

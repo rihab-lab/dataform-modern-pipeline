@@ -1,0 +1,97 @@
+/*config {
+    type: "incremental",
+    schema: "silver_layer",
+    name: "dim_prc_campaign_slv",
+    uniqueKey: ["pricing_campaign_prc_int_key"]
+}
+
+SELECT
+  FARM_FINGERPRINT( CONCAT( COALESCE(house_key, 'N/A'), '_', COALESCE(campaign_code, 'N/A') ) ) AS pricing_campaign_prc_int_key,
+  CONCAT( COALESCE(campaign_code, 'N/A'), '_', COALESCE(campaign_name, 'N/A') ) AS pricing_campaign_prc_key,
+  house_key,
+  campaign_code,
+  campaign_name,
+  campaign_description,
+  historical_sell_in_first_month,
+  historical_sell_in_last_month,
+  campaign_date,
+  SYS_SOURCE_DATE AS sys_source_date,
+  CURRENT_TIMESTAMP() AS sys_date_create,
+  file_name,
+  date_ingestion
+FROM
+  ${ref("brz_prc_campaign")}
+QUALIFY
+  ROW_NUMBER() OVER (PARTITION BY house_key, campaign_code ORDER BY SYS_SOURCE_DATE DESC, date_ingestion DESC ) = 1
+*/
+
+
+config {
+  type: "incremental",
+  schema: "silver_layer",
+  name: "dim_prc_campaign_slv",
+
+  uniqueKey: ["pricing_campaign_prc_int_key"],
+
+  columns: {
+    pricing_campaign_prc_int_key: "Clé technique de la campagne",
+    pricing_campaign_prc_key: "Clé métier de la campagne",
+    house_key: "Identifiant House",
+    campaign_code: "Code unique de campagne",
+    campaign_name: "Nom de la campagne",
+    campaign_description: "Description de la campagne",
+    historical_sell_in_first_month: "Ventes historiques du premier mois",
+    historical_sell_in_last_month: "Ventes historiques du dernier mois",
+    campaign_date: "Date de la campagne",
+    sys_source_date: "Date source du fichier",
+    sys_date_create: "Date de création dans la couche Silver"
+  },
+
+  assertions: {
+    nonNull: [
+      "house_key",
+      "campaign_code"
+    ]
+  }
+}
+
+SELECT
+
+  FARM_FINGERPRINT(
+    CONCAT(
+      COALESCE(house_key, 'N/A'),
+      '_',
+      COALESCE(campaign_code, 'N/A')
+    )
+  ) AS pricing_campaign_prc_int_key,
+
+  CONCAT(
+    COALESCE(campaign_code, 'N/A'),
+    '_',
+    COALESCE(campaign_name, 'N/A')
+  ) AS pricing_campaign_prc_key,
+
+  house_key,
+  campaign_code,
+  campaign_name,
+  campaign_description,
+  historical_sell_in_first_month,
+  historical_sell_in_last_month,
+  campaign_date,
+
+  SYS_SOURCE_DATE AS sys_source_date,
+  CURRENT_TIMESTAMP() AS sys_date_create,
+  file_name,
+  date_ingestion
+
+FROM ${ref("brz_prc_campaign")}
+
+WHERE campaign_date IS NOT NULL
+  AND SAFE_CAST(historical_sell_in_first_month AS NUMERIC) >= 0
+
+QUALIFY
+ROW_NUMBER() OVER (
+  PARTITION BY house_key, campaign_code
+  ORDER BY SYS_SOURCE_DATE DESC,
+           date_ingestion DESC
+) = 1
